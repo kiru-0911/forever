@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Forever</title>
+  <style>
+    :root{ --black:#000; --accent:#e9b50b; }
+    *{box-sizing:border-box}
+    body,html{height:100%;margin:0;font-family:Inter, Roboto, Arial, sans-serif;background:#f6fbff}
+    .container{
+      width:100%;
+      min-height:100vh;
+      background: lightblue;
+      position:relative;
+      overflow:hidden;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:40px;
+    }
+    .container::before{
+      content:"";
+      position:absolute;
+      top:-50%;
+      left:-50%;
+      width:200%;
+      height:200%;
+      background: radial-gradient(circle, #3498db 10%, transparent 20%), radial-gradient(circle, transparent 10%, #3498db 20%);
+      background-size:30px 30px;
+      animation: moveBackground 8s linear infinite;
+      opacity:0.20;
+    }
+    @keyframes moveBackground{ 0%{transform:translate(0,0)} 100%{transform:translate(20%,20%)} }
+
+    .card{
+      width:100%;
+      max-width:900px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.95), rgba(250,250,250,0.95));
+      border:6px solid var(--black);
+      padding:28px;
+      position:relative;
+      z-index:2;
+      box-shadow: 18px 18px 0 rgba(0,0,0,1);
+      border-radius:12px;
+    }
+
+    .input__container { position: relative; background: #f0f0f0; padding: 20px; display: flex; justify-content: flex-start; align-items: center; gap: 15px; border: 4px solid #000; max-width: 350px; transition: all 400ms cubic-bezier(0.23, 1, 0.32, 1); transform-style: preserve-3d; transform: rotateX(10deg) rotateY(-10deg); perspective: 1000px; box-shadow: 10px 10px 0 #000; }
+    .input__container:hover { transform: rotateX(5deg) rotateY(1deg) scale(1.05); box-shadow: 25px 25px 0 -5px var(--accent), 25px 25px 0 0 #000; }
+    .shadow__input { content: ""; position: absolute; width: 100%; height: 100%; left: 0; bottom: 0; z-index: -1; transform: translateZ(-50px); background: linear-gradient(45deg, rgba(255, 107, 107, 0.4) 0%, rgba(255, 107, 107, 0.1) 100%); filter: blur(20px); }
+    .input__button__shadow { cursor: pointer; border: 3px solid #000; background: var(--accent); transition: all 400ms cubic-bezier(0.23, 1, 0.32, 1); display: flex; justify-content: center; align-items: center; padding: 10px; transform: translateZ(20px); position: relative; z-index: 3; font-weight: bold; text-transform: uppercase; }
+    .input__button__shadow:hover { background: var(--accent); transform: translateZ(10px) translateX(-5px) translateY(-5px); box-shadow: 5px 5px 0 0 #000; }
+    .input__button__shadow svg { fill: #000; width: 25px; height: 25px }
+    .input__search { width: 100%; outline: none; border: 3px solid #000; padding: 15px; font-size: 18px; background: #fff; color: #000; transform: translateZ(10px); transition: all 400ms cubic-bezier(0.23, 1, 0.32, 1); position: relative; z-index: 3; font-family: "Roboto", Arial, sans-serif; letter-spacing: -0.5px; }
+    .input__search::placeholder { color:#666; font-weight:bold; text-transform:uppercase }
+    .input__search:hover, .input__search:focus { background:#f0f0f0; transform: translateZ(20px) translateX(-5px) translateY(-5px); box-shadow:5px 5px 0 0 #000 }
+    .input__container::before{ content:"NAME"; position:absolute; top:-15px; left:20px; background: var(--accent); color: #000; font-weight:bold; padding:5px 10px; font-size:14px; transform: translateZ(50px); z-index:4; border:2px solid #000; }
+
+    .stage{display:flex;flex-direction:column;gap:18px;align-items:center}
+    .title{font-size:20px;font-weight:700;margin-bottom:6px}
+    .subtitle{font-size:14px;color:#333}
+
+    .btn-row{display:flex;gap:12px;align-items:center}
+    .btn{background:var(--black);color:#fff;border:none;padding:12px 18px;border-radius:8px;cursor:pointer;font-weight:700;}
+    .btn.secondary{background:transparent;color:var(--black);border:3px solid var(--black)}
+    .btn.proceed{background:pink;color:#000;}
+    .btn.back{background:red;color:#fff;}
+
+    .video-wrap{width:100%;display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start}
+    @media(max-width:880px){ .video-wrap{grid-template-columns:1fr; } }
+
+    .video-card{border:4px solid #000;padding:12px;border-radius:8px;background:#000;position:relative}
+    .video-card video{width:100%;height:auto;display:block;border-radius:6px;background:#111}
+
+    .play-overlay{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.35);color:#fff;z-index:5;border-radius:6px}
+    .play-overlay button{background:var(--accent);border:3px solid #000;padding:10px 16px;border-radius:8px;font-weight:800;cursor:pointer}
+
+    .dear{font-size:22px;font-weight:800}
+    .outside{margin-top:6px;color:#111;font-weight:700}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card" id="app">
+      <div id="screen-input" class="stage">
+        <div class="title">Enter your name
+          <br> 
+        </div>
+        <div class="subtitle"> </div>
+
+        <form id="nameForm" onsubmit="return false;">
+          <div class="input__container">
+            <div class="shadow__input"></div>
+            <button type="button" id="iconBtn" class="input__button__shadow" aria-label="icon">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#000000" width="20px" height="20px"><path d="M0 0h24v24H0z" fill="none"></path><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"></path></svg>
+            </button>
+            <input id="nameInput" type="text" name="Name" class="input__search" placeholder="Enter Name" autocomplete="off" />
+          </div>
+          <div class="btn-row" style="margin-top:16px">
+            <button id="proceedBtn" class="btn proceed" type="button">Enter</button>
+            <button id="clearBtn" class="btn secondary" type="button">Clear</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="screen-video" style="display:none">
+        <div class="video-wrap">
+          <div>
+            <div class="dear" id="dearLine">Dear "Friend" - <span class="outside" id="outsideName">Friend</span></div>
+            <div style="margin-top:12px" class="video-card">
+              <video id="messageVideo" playsinline>
+                <source id="videoSource" src="ilybg - Made with Clipchamp.mp4" type="video/mp4">
+                Your browser does not support the video tag.
+              </video>
+              <div id="playOverlay" class="play-overlay" style="display:none">
+                <button id="forcePlayBtn">Tap to play audio</button>
+              </div>
+            </div>
+            <button id="backBtn" class="btn back" style="margin-top:16px">Back</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function readNameFromHash(){
+      try{
+        const h = location.hash.slice(1);
+        if(!h) return null;
+        const params = new URLSearchParams(h);
+        return params.get('name');
+      }catch(e){return null}
+    }
+
+    const nameInput = document.getElementById('nameInput');
+    const proceedBtn = document.getElementById('proceedBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const screenInput = document.getElementById('screen-input');
+    const screenVideo = document.getElementById('screen-video');
+    const dearLine = document.getElementById('dearLine');
+    const outsideName = document.getElementById('outsideName');
+    const videoSource = document.getElementById('videoSource');
+    const messageVideo = document.getElementById('messageVideo');
+    const backBtn = document.getElementById('backBtn');
+    const playOverlay = document.getElementById('playOverlay');
+    const forcePlayBtn = document.getElementById('forcePlayBtn');
+
+    function showVideoScreen(name){
+      const safe = name ? name.trim() : '';
+      const displayName = safe || 'Friend';
+      dearLine.textContent = `Dear \"${displayName}\" - `;
+      outsideName.textContent = displayName;
+
+      try{
+        messageVideo.pause();
+        messageVideo.currentTime = 0;
+        messageVideo.load();
+      }catch(e){}
+
+      screenInput.style.display = 'none';
+      screenVideo.style.display = 'block';
+
+      const encoded = encodeURIComponent(safe);
+      location.hash = 'name=' + encoded;
+
+      playOverlay.style.display = 'none';
+      const playPromise = messageVideo.play();
+      if(playPromise !== undefined){
+        playPromise.then(()=>{
+          playOverlay.style.display = 'none';
+        }).catch(()=>{
+          playOverlay.style.display = 'flex';
+        });
+      }
+    }
+
+    function showInputScreen(){
+      try{
+        messageVideo.pause();
+        messageVideo.currentTime = 0;
+        messageVideo.load();
+      }catch(e){}
+
+      screenInput.style.display = 'block';
+      screenVideo.style.display = 'none';
+      playOverlay.style.display = 'none';
+    }
+
+    proceedBtn.addEventListener('click', ()=>{ showVideoScreen(nameInput.value); });
+    nameInput.addEventListener('keydown',(e)=>{ if(e.key === 'Enter'){ e.preventDefault(); proceedBtn.click(); } });
+    clearBtn.addEventListener('click', ()=>{ nameInput.value = ''; nameInput.focus(); });
+    backBtn.addEventListener('click', ()=>{ showInputScreen(); });
+
+    forcePlayBtn.addEventListener('click', ()=>{
+      messageVideo.play().then(()=>{ playOverlay.style.display = 'none'; }).catch(()=>{});
+    });
+
+    document.addEventListener('DOMContentLoaded', ()=>{
+      const fromHash = readNameFromHash();
+      if(fromHash){ const decoded = decodeURIComponent(fromHash); showVideoScreen(decoded); }
+    });
+  </script>
+</body>
+</html>
